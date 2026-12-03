@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>San Luis Potosí · Elecciones municipales 2024</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+@font-face{font-family:Anton;src:url(vendor/fonts/anton.woff2);font-weight:400;font-display:swap}
+@font-face{font-family:Sans;src:url(vendor/fonts/in-400.woff2);font-weight:400}
+@font-face{font-family:Sans;src:url(vendor/fonts/in-500.woff2);font-weight:500}
+@font-face{font-family:Sans;src:url(vendor/fonts/in-600.woff2);font-weight:600}
+:root{--ink:#0A1A3A;--navy:#022873;--blue:#03258C;--b1:#056CF2;--b2:#0597F2;--paper:#F6F7F9;--w:#fff;--g1:#ECEFF3;--g2:#D5DAE2;--g3:#98A1B0;--g4:#586275;--vino:#7B1E3A;--verde:#2E7D4F;
+--serif:Anton,Impact,"Haettenschweiler","Arial Narrow Bold",sans-serif;--sans:Sans,"Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:15px/1.55 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{max-width:1240px;margin:auto;padding:0 28px}
+header.top{position:sticky;top:0;z-index:1000;background:rgba(246,247,249,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--g2)}
+.top .wrap{display:flex;align-items:center;height:52px;gap:24px}
+.mark{font:600 13px var(--sans);letter-spacing:.14em;text-transform:uppercase}.mark span{color:var(--b1)}
+.top nav{margin-left:auto;display:flex;gap:26px}.top nav a{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;text-decoration:none;color:var(--g4);padding:4px 0;border-bottom:1px solid transparent}.top nav a:hover{color:var(--ink);border-color:var(--ink)}
+.hero{padding:64px 0 36px;position:relative}.pan{position:absolute;right:0;top:34px;font:400 clamp(140px,24vw,330px)/.9 var(--serif);letter-spacing:.02em;color:transparent;-webkit-text-stroke:2px var(--b1);opacity:.55;pointer-events:none;user-select:none}.hero>*:not(.pan){position:relative}.kick{font:500 12px var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--b1);margin:0 0 18px}
+h1{font:400 clamp(36px,7.4vw,84px)/1.02 var(--serif);margin:0;letter-spacing:.01em;text-transform:uppercase;max-width:980px}h1 em{color:var(--blue);font-style:normal}
+.lede{font:400 clamp(16px,2vw,21px)/1.55 var(--sans);color:var(--g4);max-width:760px;margin:22px 0 0}.lede b{color:var(--ink);font-weight:600}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));border-top:1px solid var(--ink);margin-top:44px}
+.fig{padding:18px 22px 6px 0}.fig+.fig{padding-left:22px;border-left:1px solid var(--g2)}
+.fig b{display:block;font:400 clamp(28px,3.4vw,44px)/1.1 var(--serif);letter-spacing:.02em}.fig span{display:block;font-size:12.5px;color:var(--g4);margin-top:6px;max-width:190px}
+.fig.v b{color:var(--vino)}.fig.a b{color:var(--blue)}
+.dl{margin-top:22px;font-size:13px}.lnk{background:none;border:0;border-bottom:1px solid var(--ink);padding:0 0 1px;font:500 13px var(--sans);color:var(--ink);cursor:pointer}.lnk:hover{color:var(--b1);border-color:var(--b1)}
+section{padding:56px 0 0;scroll-margin-top:52px}.hero{scroll-margin-top:52px}
+h2{font:400 clamp(26px,3.4vw,38px)/1.1 var(--serif);margin:0 0 6px;letter-spacing:.02em;text-transform:uppercase}.sub{color:var(--g4);margin:0 0 26px;max-width:640px}
+.hall{columns:2;column-gap:56px;counter-reset:h;list-style:none;padding:0;margin:0}
+.hall li{break-inside:avoid;counter-increment:h;padding:0 0 18px 44px;position:relative;font-size:15.5px}.hall li:before{content:counter(h,decimal-leading-zero);position:absolute;left:0;top:-3px;font:400 26px var(--serif);color:var(--b1)}
+/* carrusel */
+.trk{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-top:1px solid var(--ink);scrollbar-width:none}.trk::-webkit-scrollbar{display:none}
+.card{flex:0 0 min(420px,86%);scroll-snap-align:start;padding:20px 28px 26px 0;margin-right:28px;border-right:1px solid var(--g2)}
+.card:last-child{border-right:0}
+.dn{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.dn b{font:400 68px/1 var(--serif);letter-spacing:.01em;color:var(--blue)}.dn small{display:block;font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--g4)}
+.pr{font-size:12.5px;font-weight:600;white-space:nowrap}.pr s{display:inline-block;width:9px;height:9px;margin-right:6px;text-decoration:none}
+.lab{font:500 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--g4);margin:20px 0 7px}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--g1)}.row b{font-weight:600;font-variant-numeric:tabular-nums}
+.bul{position:relative;height:10px;background:var(--g1);margin:6px 0 7px}.bul i{position:absolute;left:0;top:0;bottom:0}.bul u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.bl{display:flex;font-size:11.5px;gap:14px;color:var(--g4);flex-wrap:wrap}.bl s{display:inline-block;width:8px;height:8px;margin-right:5px;text-decoration:none}
+.stack{display:flex;height:10px;background:var(--g1);margin:6px 0 6px}.stack div{height:100%}
+.stl{display:flex;justify-content:space-between;font-size:12px;color:var(--g4);font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:9px;height:9px;margin-right:7px}
+.acts{display:flex;gap:18px;margin-top:20px;flex-wrap:wrap}
+.cn{display:flex;align-items:center;gap:18px;margin-top:20px}.cn button{width:40px;height:40px;border:1px solid var(--ink);background:none;font-size:18px;cursor:pointer;color:var(--ink)}.cn button:hover{background:var(--ink);color:#fff}
+.dots{display:flex;gap:8px}.dots i{width:24px;height:2px;background:var(--g2);cursor:pointer}.dots i.on{background:var(--ink)}
+/* mapa */
+.mapw{position:relative;height:min(80vh,780px);min-height:560px;border:1px solid var(--g2);background:#E9EDF3}
+#map{position:absolute;inset:0;background:#E9EDF3}
+.panel{position:absolute;z-index:600;top:14px;left:14px;width:262px;background:var(--w);border:1px solid var(--g2);box-shadow:0 8px 24px rgba(10,26,58,.10);font-size:13px;max-height:calc(100% - 28px);overflow:auto}
+.panel .ph{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--g2);font:500 11px var(--sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer}
+.panel .pb{padding:4px 14px 14px}.panel.c .pb{display:none}.panel.c .ph{border-bottom:0}
+.panel h4{margin:14px 0 6px;font:500 10.5px var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--g4)}
+.panel label{display:flex;align-items:center;gap:8px;margin:4px 0;cursor:pointer}.panel input[type=checkbox]{accent-color:var(--blue)}
+.panel select{width:100%;padding:6px 4px;border:0;border-bottom:1px solid var(--ink);background:transparent;font:inherit;color:var(--ink)}
+.leg div{display:flex;align-items:center;margin:4px 0;font-size:12px}.leg s{width:13px;height:13px;margin-right:8px;text-decoration:none;flex:none}
+.bases{position:absolute;z-index:600;right:14px;bottom:28px;display:flex;background:var(--w);border:1px solid var(--g2);box-shadow:0 8px 24px rgba(10,26,58,.10)}
+.bases button{border:0;border-right:1px solid var(--g2);background:none;padding:9px 13px;font:500 11.5px var(--sans);letter-spacing:.05em;color:var(--g4);cursor:pointer}.bases button:last-child{border-right:0}.bases button.on{background:var(--ink);color:#fff}
+.dlab{white-space:nowrap;font:400 14px var(--serif);letter-spacing:.06em;text-transform:uppercase;color:var(--ink);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff,0 0 7px #fff;transform:translate(-50%,-50%);display:inline-block}
+.leaflet-container{font-family:var(--sans)}
+.leaflet-popup-content-wrapper{border-radius:0;box-shadow:0 10px 30px rgba(10,26,58,.22)}.leaflet-popup-content{margin:16px 18px;font:13px/1.45 var(--sans);min-width:250px}
+@media(max-width:760px){.dlab{font-size:12px}}
+.pp h5{margin:0;font:400 24px/1.1 var(--serif);letter-spacing:.03em;text-transform:uppercase;color:var(--ink)}.pp .s{color:var(--g4);font-size:12px;margin:3px 0 10px}.pp table{width:100%;border-collapse:collapse}.pp td{padding:3px 0;border-bottom:1px solid var(--g1)}.pp td:last-child{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}
+.pp .lnk{margin-top:12px}
+@media(max-width:760px){body{font-size:14.5px}.wrap{padding:0 16px}.hall{columns:1}
+.top .wrap{height:48px}.top nav{margin-left:auto;gap:14px;overflow-x:auto;white-space:nowrap}.top nav a{font-size:11px;letter-spacing:.04em}.mark{display:none}
+.hero{padding:24px 0 20px}.pan{position:static;font-size:30vw;-webkit-text-stroke:1.5px var(--b1);margin:0 0 6px}.figs{margin-top:28px;grid-template-columns:1fr 1fr}.fig{padding:14px 10px 10px 0;border-bottom:1px solid var(--g2)}.fig+.fig{padding-left:12px}.fig:nth-child(odd){padding-left:0;border-left:0}.fig:last-child{grid-column:1/-1;border-left:0;padding-left:0}
+section{padding-top:40px}.card{flex-basis:88%;padding-right:20px;margin-right:20px}.dn b{font-size:56px}
+.mapw{height:68vh;min-height:440px;margin:0 -16px;border-left:0;border-right:0}
+.panel{width:calc(100% - 76px);top:10px;left:10px;max-height:calc(100% - 20px)}
+.bases{left:10px;right:10px;bottom:22px;overflow-x:auto}.bases button{flex:1 0 auto;padding:11px 12px}
+.mapw .mleg{display:block}.panel .leg{display:none}.panel h4.lg{display:none}
+.tb{gap:14px}.tb select,.tb input{flex:1 1 140px;min-width:0}.tb .lnk{margin-left:0}
+.tw{margin:0 -16px;max-height:480px}.leaflet-popup-content{min-width:0;width:230px!important;margin:12px 14px}.pp h5{font-size:21px}
+.leaflet-control-zoom a{width:36px;height:36px;line-height:36px}.notes{columns:1}.cn button{width:44px;height:44px}.lnk{padding:6px 0 2px}.acts{gap:22px}}
+.mleg{display:none;position:absolute;z-index:590;left:10px;bottom:70px;background:rgba(255,255,255,.94);border:1px solid var(--g2);padding:5px 8px;font-size:10px;line-height:1.25;max-width:60%}.mleg div{display:flex;align-items:center;margin:1px 0}.mleg s{width:10px;height:10px;margin-right:7px;text-decoration:none;flex:none}
+/* tabla */
+.tb{display:flex;gap:22px;margin-bottom:12px;flex-wrap:wrap;align-items:end}.tb select,.tb input{padding:6px 2px;border:0;border-bottom:1px solid var(--ink);background:transparent;font:inherit;font-size:14px;color:var(--ink);border-radius:0;min-width:140px}.tb .lnk{margin-left:auto}
+.tw{overflow:auto;max-height:560px;border-top:1px solid var(--ink);border-bottom:1px solid var(--g2)}
+table.t{border-collapse:collapse;width:100%;font-size:13px}.t th{position:sticky;top:0;background:var(--paper);text-align:right;padding:10px 10px;cursor:pointer;white-space:nowrap;font:500 10.5px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--g4);border-bottom:1px solid var(--ink)}.t th:first-child,.t td:first-child{text-align:left}.t td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--g1);font-variant-numeric:tabular-nums}.t tr:hover td{background:var(--w)}
+.notes{columns:2;column-gap:56px;font-size:13.5px;color:var(--g4)}.notes p{margin:0 0 12px;break-inside:avoid}.notes b{color:var(--ink)}
+footer{margin-top:64px;border-top:1px solid var(--ink);padding:18px 0 40px;font-size:12px;color:var(--g4)}
+@media(max-width:760px){.notes{columns:1}}
+</style></head><body>
+<header class="top"><div class="wrap"><nav><a href="#resumen">Resumen</a><a href="#distritos">Distritos</a><a href="#mapa">Mapa</a><a href="#secciones">Secciones</a><a href="#notas">Notas</a></nav></div></header>
+<main class="wrap">
+<div class="hero" id="resumen"><div class="pan" aria-hidden="true">PAN</div><p class="kick">Propuesta de focalización electoral</p>
+<h1>San Luis Potosí capital,<br><em>elecciones municipales 2024</em></h1>
+<p class="lede" id="lede"></p>
+<div class="figs" id="figs"></div>
+<div class="dl"><button class="lnk" id="rmun">Descargar reporte del municipio (PDF)</button></div></div>
+<section><h2>Lo que dicen los números</h2><ol class="hall" id="hall"></ol></section>
+<section id="distritos"><h2>Resumen por distrito local</h2><p class="sub">Desliza o usa las flechas. Cada ficha se puede descargar o abrir en el mapa.</p>
+<div class="trk" id="cards"></div><div class="cn"><button id="prv" aria-label="Anterior">←</button><div class="dots" id="dots"></div><button id="nxt" aria-label="Siguiente">→</button></div></section>
+<section id="mapa"><h2>Geovisor</h2><p class="sub">Haz clic en una sección o colonia para ver su ficha.</p>
+<div class="mapw"><div id="map"></div>
+<div class="panel" id="panel"><div class="ph" id="ph"><span>Capas y filtros</span><span id="pt">—</span></div><div class="pb">
+<h4>Capas</h4><label><input type="checkbox" id="lMun" checked>Municipio</label><label><input type="checkbox" id="lDl" checked>Distritos locales</label><label><input type="checkbox" id="lSec" checked>Secciones electorales</label><label><input type="checkbox" id="lCol">Colonias</label>
+<h4>Distrito</h4><select id="mdl"><option value="">Todos los distritos</option></select>
+<h4>Colorear secciones por</h4><select id="theme"><option value="w">Ganador</option><option value="pri">Prioridad PAN</option><option value="tp">Población predominante</option><option value="cob">Lista nominal ÷ pob. 18+</option></select>
+<h4 class="lg">Leyenda</h4><div class="leg" id="leg"></div></div></div>
+<div class="mleg" id="mleg"></div>
+<div class="bases" id="bases"></div></div></section>
+<section id="secciones"><h2>Secciones electorales</h2><p class="sub">Ordena por cualquier columna. El filtro de distrito es el mismo del mapa.</p>
+<div class="tb"><input id="q" placeholder="Buscar sección"><select id="fdl"><option value="">Todos los distritos</option></select><select id="fw"><option value="">Todos los ganadores</option><option value="2">PVEM</option><option value="3">Bloque Morena (resto)</option><option value="1">Bloque PAN-PRI-PRD</option></select><select id="fpri"><option value="">Toda prioridad</option></select><button class="lnk" id="csv">Descargar CSV</button><button class="lnk" id="rfil">Reporte del filtro (PDF)</button></div>
+<div class="tw"><table class="t" id="tbl"></table></div></section>
+<section id="notas"><h2>Notas metodológicas</h2><div class="notes" id="notes"></div></section>
+</main>
+<footer><div class="wrap">Fuentes: INE (cómputos 2024), INEGI Censo 2020, elaboración propia.</div></footer>
+<script src="vendor/leaflet.js"></script><script src="data.js"></script><script>
+const $=id=>document.getElementById(id),N=x=>Math.round(x).toLocaleString('es-MX'),P=(x,d=1)=>(x).toFixed(d)+'%';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const C={A:'#03258C',V:'#2E7D4F',M:'#7B1E3A',E:'#98A1B0'};
+const WN={0:'Sin datos',1:'Bloque PAN-PRI-PRD',2:'PVEM',3:'Bloque Morena (resto del bloque)',4:'Empate'};
+const WC={0:'#E1E5EB',1:C.A,2:C.V,3:C.M,4:C.E};
+const TN={0:'Sin población',1:'Infancia y juventud (<18)',2:'Adultos (18–59)',3:'Adultos mayores (60+)',4:'Mixta, sin predominio'};
+const TC={0:'#E1E5EB',1:'#0597F2',2:'#022873',3:'#8A94A6',4:'#D5D9E0'};
+const PN=['Consolidar','Defender','Disputar','Baja prioridad'],PC=['#001B43','#056CF2','#0597F2','#B7BFCC'];
+function der(p){if(p.ln==null)return null;const abst=p.ln-p.vt,obj=abst+p.o,mar=p.vv?(p.a-p.b)/p.vv*100:0;
+ return{abst,obj,mar,pri:mar>=15?0:mar>=0?1:mar>=-10?2:3,part:p.vt/p.ln*100,cob:p.p18?p.ln/p.p18*100:null}}
+const fs=D.sec.features.map(f=>f.properties),base=fs.filter(p=>p.ln!=null);
+const KS=['p1','p18','ln','vt','vv','o','a','b','pan','u','ad','a60','pf','ph','pg'];
+function agg(list){const d={n:list.length,w:[0,0,0,0,0],wln:[0,0,0,0,0]};KS.forEach(k=>d[k]=0);
+ list.forEach(p=>{KS.forEach(k=>d[k]+=p[k]||0);d.w[p.w]++;d.wln[p.w]+=p.ln});
+ d.abst=d.ln-d.vt;d.obj=d.abst+d.o;d.mar=(d.a-d.b)/d.vv*100;d.pri=d.mar>=15?0:d.mar>=0?1:d.mar>=-10?2:3;d.part=d.vt/d.ln*100;d.cob=d.ln/d.p18*100;return d}
+const dlv=[...new Set(base.map(p=>p.dl))].sort((a,b)=>a-b);
+const DL=dlv.map(v=>Object.assign(agg(base.filter(p=>p.dl===v)),{dl:v})),ALL=agg(base);
+const m=D.mun,mObj=m.ln-m.vt+m.o,mMar=(m.a-m.b)/m.vv*100,wc=ALL.w;
+const best=[...DL].sort((a,b)=>b.mar-a.mar)[0],worst=[...DL].sort((a,b)=>a.mar-b.mar)[0],bigObj=[...DL].sort((a,b)=>b.obj-a.obj)[0];
+$('lede').innerHTML=`El bloque PAN-PRI-PRD ganó por <b>${N(m.a-m.b)} votos</b>, pero <b>${N(mObj)} personas</b> no votaron o votaron por otras opciones: ahí está el terreno por ganar.`;
+$('figs').innerHTML=[['',N(m.ln),'Lista nominal'],['',N(m.vt),'Votos emitidos · '+P(m.vt/m.ln*100)+' de participación'],['a',N(m.a),'Bloque PAN-PRI-PRD · '+P(m.a/m.vv*100)],['v',N(m.b),'Bloque PVEM-PT-Morena · '+P(m.b/m.vv*100)],['',N(mObj),'Población objetivo PAN (abstención + terceros)']].map(k=>`<div class="fig ${k[0]}"><b>${k[1]}</b><span>${k[2]}</span></div>`).join('');
+$('hall').innerHTML=[
+`Diferencia de ${P(mMar)} de los votos válidos entre PAN-PRI-PRD (${N(m.a)}) y PVEM-PT-Morena (${N(m.b)}).`,
+`De ${base.length} secciones con resultados y geometría, el bloque PAN-PRI-PRD ganó ${wc[1]}, el PVEM ${wc[2]} y el resto del bloque Morena ${wc[3]}.`,
+`Distrito más favorable: ${best.dl}, con margen de ${P(best.mar)}. Más disputado: ${worst.dl}, con ${P(worst.mar)}.`,
+`La mayor población objetivo está en el distrito ${bigObj.dl}: ${N(bigObj.obj)} personas.`,
+`La abstención (${N(m.ln-m.vt)} electores) supera ocho veces el margen de victoria.`].map(t=>`<li>${t}</li>`).join('');
+// ---- fichas
+const mxd=Math.max(...DL.map(d=>Math.max(d.p18,d.ln)));
+const bullet=(p18,ln,vt,mx)=>{const w=v=>(v/mx*100)+'%';return `<div class="bul"><i style="width:${w(p18)};background:#C3CAD6"></i><i style="width:${w(ln)};background:var(--b1);top:3px;bottom:3px"></i><u style="left:${w(vt)}"></u></div>`};
+function predom(d){const t=d.pg,sh=[d.u/t,d.ad/t,d.a60/t],mu=[D.M.u/D.M.p1,D.M.ad/D.M.p1,D.M.a/D.M.p1],x=sh.map((s,i)=>s/mu[i]);return['Infancia y juventud','Adultos 18–59','Adultos mayores 60+'][x.indexOf(Math.max(...x))]}
+$('cards').innerHTML=DL.map(d=>{
+ const stk=[[d.a,C.A],[d.b,C.M],[d.o,C.E]].map(s=>`<div style="width:${s[0]/d.vv*100}%;background:${s[1]}"></div>`).join('');
+ const comp=[[d.u,TC[1]],[d.ad,TC[2]],[d.a60,TC[3]]].map(s=>`<div style="width:${s[0]/d.pg*100}%;background:${s[1]}"></div>`).join('');
+ return `<article class="card"><div class="dn"><div><small>Distrito local</small><b>${String(d.dl).padStart(2,'0')}</b></div><span class="pr"><s style="background:${PC[d.pri]}"></s>${PN[d.pri]}</span></div>
+ <div class="row"><span>Secciones con resultados</span><b>${d.n}</b></div><div class="row"><span>Población (manzanas)</span><b>${N(d.p1)}</b></div><div class="row"><span>Participación</span><b>${P(d.part)}</b></div>
+ <div class="lab">Población 18+ · lista nominal · votos</div>${bullet(d.p18,d.ln,d.vt,mxd)}
+ <div class="bl"><span><s style="background:#C3CAD6"></s>18+ ${N(d.p18)}</span><span><s style="background:var(--b1)"></s>LN ${N(d.ln)} (${P(d.cob,0)})</span><span><s style="background:var(--ink)"></s>Votos ${N(d.vt)}</span></div>
+ <div class="lab">Votos válidos por bloque</div><div class="stack">${stk}</div>
+ <div class="stl"><span><i class="sw" style="background:${C.A}"></i>${P(d.a/d.vv*100,0)}</span><span><i class="sw" style="background:${C.M}"></i>${P(d.b/d.vv*100,0)}</span><span><i class="sw" style="background:${C.E}"></i>${P(d.o/d.vv*100,0)}</span><b style="color:var(--ink)">Margen ${d.mar>=0?'+':''}${P(d.mar)}</b></div>
+ <div class="lab">Secciones ganadas</div>
+ <div class="row"><span><i class="sw" style="background:${C.A}"></i>PAN-PRI-PRD</span><b>${d.w[1]}</b></div><div class="row"><span><i class="sw" style="background:${C.V}"></i>PVEM</span><b>${d.w[2]}</b></div><div class="row"><span><i class="sw" style="background:${C.M}"></i>Bloque Morena</span><b>${d.w[3]}</b></div>
+ <div class="lab">Población por edad</div><div class="stack">${comp}</div>
+ <div class="stl"><span><i class="sw" style="background:${TC[1]}"></i>&lt;18 ${P(d.u/d.pg*100,0)}</span><span><i class="sw" style="background:${TC[2]}"></i>18–59 ${P(d.ad/d.pg*100,0)}</span><span><i class="sw" style="background:${TC[3]}"></i>60+ ${P(d.a60/d.pg*100,0)}</span></div>
+ <div class="row" style="margin-top:8px"><span>Predominante</span><b>${predom(d)}</b></div><div class="row"><span>Mujeres / Hombres</span><b>${P(d.pf/(d.pf+d.ph)*100,0)} / ${P(d.ph/(d.pf+d.ph)*100,0)}</b></div>
+ <div class="lab">Población objetivo PAN</div><div class="row"><span>Abstención</span><b>${N(d.abst)}</b></div><div class="row"><span>Votos de terceros</span><b>${N(d.o)}</b></div><div class="row"><span><b>Total</b></span><b>${N(d.obj)}</b></div>
+ <div class="acts"><button class="lnk vm" data-dl="${d.dl}">Ver en el mapa</button><button class="lnk rd" data-dl="${d.dl}">Reporte (PDF)</button><button class="lnk cd" data-dl="${d.dl}">CSV</button></div></article>`}).join('');
+// ---- popups
+const T=(a,b)=>`<tr><td>${a}</td><td>${b}</td></tr>`;
+const compStr=p=>{const t=p.u+p.ad+p.a60;return t?`${P(p.u/t*100,0)} / ${P(p.ad/t*100,0)} / ${P(p.a60/t*100,0)}`:'—'};
+function popSec(p){const d=der(p);let h=`<div class="pp"><h5>Sección ${p.sec}</h5><div class="s">Distrito local ${p.dl}</div><table>`;
+ h+=T('Población total',N(p.p1))+T('Población 18+',N(p.p18));
+ if(p.u!=null)h+=T('&lt;18 / 18–59 / 60+',compStr(p))+T('Predominante',esc(TN[p.tp]));
+ if(d)h+=T('Lista nominal',N(p.ln))+T('LN ÷ pob. 18+',d.cob?P(d.cob,0):'—')+T('Votos emitidos',N(p.vt)+' ('+P(d.part,0)+')')+T('PAN-PRI-PRD',N(p.a))+T('PVEM-PT-Morena',N(p.b))+T('Margen',(d.mar>=0?'+':'')+P(d.mar))+T('Ganador',esc(WN[p.w]))+T('PAN solo',N(p.pan))+T('PVEM solo',N(p.pvem))+T('Morena solo',N(p.mor))+T('Población objetivo PAN',N(d.obj))+T('Prioridad PAN',PN[d.pri]);
+ else h+=T('Resultados','sin datos en la base');
+ return h+`</table><button class="lnk rs" data-sec="${p.sec}">Reporte de la sección (PDF)</button></div>`}
+function popCol(p){let h=`<div class="pp"><h5>${esc(p.n)}</h5><div class="s">Colonia · C.P. ${p.cp||'—'}${p.dl?' · Distrito local '+p.dl:''}</div><table>`;
+ if(p.p1==null)h+=T('Población','sin manzanas asociadas');else{h+=T('Población (manzanas)',N(p.p1))+T('&lt;18 / 18–59 / 60+',compStr(p))+T('Predominante',esc(TN[p.tp]))+T('Mujeres / Hombres',P(p.pf/(p.pf+p.ph)*100,0)+' / '+P(p.ph/(p.pf+p.ph)*100,0))+p.ss.map(s=>T('Secc. '+s[0]+' ('+N(s[1])+' hab.)',esc(WN[s[2]]))).join('')}
+ return h+'</table></div>'}
+// ---- mapa
+const map=L.map('map',{zoomControl:false}).fitBounds([[22.0,-101.1],[22.25,-100.85]]);
+L.control.zoom({position:'topright'}).addTo(map);
+map.attributionControl.setPrefix('');map.attributionControl.addAttribution('INE · INEGI Censo 2020');
+['pcol','psec','pdl','pmun','pcol2'].forEach((n,i)=>{map.createPane(n).style.zIndex=300+i*20});
+const BM=[['Neutro',null],['Claro',['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:16,attribution:'Esri'}]],
+ ['Calles',['https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxNativeZoom:19,attribution:'© OpenStreetMap'}]],
+ ['Topográfico',['https://tile.opentopomap.org/{z}/{x}/{y}.png',{maxNativeZoom:17,attribution:'© OpenTopoMap, OSM'}]],
+ ['Satélite',['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxNativeZoom:19,attribution:'Esri, Maxar'}]]];
+let curBase=null;const bl=BM.map(b=>b[1]?L.tileLayer(b[1][0],Object.assign({maxZoom:19},b[1][1])):null);
+$('bases').innerHTML=BM.map((b,i)=>`<button data-i="${i}" class="${i?'':'on'}">${b[0]}</button>`).join('');
+$('bases').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;if(curBase)map.removeLayer(curBase);curBase=bl[i];if(curBase)curBase.addTo(map).bringToBack();
+ document.querySelectorAll('#bases button').forEach(b=>b.classList.toggle('on',b.dataset.i===i));
+ const dark=i==='4';lDl.setStyle(dlStyle);lMun.setStyle({color:dark?'#fff':'#001B43'})};
+const lMun=L.geoJSON(D.mp,{pane:'pmun',style:{color:'#001B43',weight:2.5,fill:false},interactive:false}).addTo(map);
+let FDL='';
+const dlStyle=f=>{const on=!FDL||String(f.properties.distrito_l)===FDL;return{color:'#022873',weight:on&&FDL?3.5:2,fill:false,dashArray:FDL&&on?null:'6 4',opacity:on?1:.35}};
+const lDl=L.geoJSON(D.dl,{pane:'pdl',style:dlStyle,interactive:false}).addTo(map);
+const lLab=L.layerGroup().addTo(map);
+lDl.eachLayer(l=>{let best=null,ba=-1;const g=l.feature.geometry,polys=g.type==='MultiPolygon'?g.coordinates:[g.coordinates];
+ polys.forEach(pc=>{let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;pc[0].forEach(c=>{x0=Math.min(x0,c[0]);x1=Math.max(x1,c[0]);y0=Math.min(y0,c[1]);y1=Math.max(y1,c[1])});const ar=(x1-x0)*(y1-y0);if(ar>ba){ba=ar;best=[(y0+y1)/2,(x0+x1)/2]}});
+ L.marker(best,{interactive:false,icon:L.divIcon({className:'',html:'<span class="dlab">Distrito '+l.feature.properties.distrito_l+'</span>',iconSize:[0,0]})}).addTo(lLab)});
+function fillOf(p){const d=der(p),th=$('theme').value;
+ if(th==='w')return p.w!=null?WC[p.w]:'#E1E5EB';if(th==='tp')return p.tp!=null?TC[p.tp]:'#E1E5EB';if(!d)return '#E1E5EB';
+ if(th==='pri')return PC[d.pri];const c=d.cob;return c==null?'#E1E5EB':c>=120?'#001B43':c>=105?'#056CF2':c>=90?'#0597F2':'#C3CAD6'}
+const secSt=f=>({fillColor:fillOf(f.properties),fillOpacity:.8,color:'#fff',weight:.6});
+const lSec=L.geoJSON(null,{pane:'psec',style:secSt,onEachFeature:(f,l)=>{l.bindPopup(()=>popSec(f.properties));l.on('mouseover',()=>l.setStyle({weight:2,color:'#000'}));l.on('mouseout',()=>lSec.resetStyle(l))}}).addTo(map);lSec.addData(D.sec.features);
+const lCol=L.geoJSON(null,{pane:'pcol2',style:{color:'#3a4558',weight:1,fillColor:'#fff',fillOpacity:.02},onEachFeature:(f,l)=>{l.bindPopup(()=>popCol(f.properties));l.bindTooltip(esc(f.properties.n),{sticky:true})}});lCol.addData(D.colg.features);
+map.fitBounds(lMun.getBounds());
+['lMun',lMun],['lSec',lSec],['lCol',lCol];
+[['lMun',lMun],['lSec',lSec],['lCol',lCol]].forEach(([id,l])=>$(id).onchange=e=>e.target.checked?l.addTo(map):map.removeLayer(l));
+$('lDl').onchange=e=>{if(e.target.checked){lDl.addTo(map);lLab.addTo(map)}else{map.removeLayer(lDl);map.removeLayer(lLab)}};
+function leg(){const th=$('theme').value;let it;
+ if(th==='w')it=[1,2,3,4].map(i=>[WC[i],WN[i]]);else if(th==='tp')it=[1,2,3,4].map(i=>[TC[i],TN[i]]);
+ else if(th==='pri')it=PN.map((n,i)=>[PC[i],n+['  · margen ≥ 15','  · 0 a 15','  · −10 a 0','  · < −10'][i]]);
+ else it=[['#001B43','≥ 120%'],['#056CF2','105–120%'],['#0597F2','90–105%'],['#C3CAD6','< 90%']];
+ it.push(['#E1E5EB','Sin datos']);$('mleg').innerHTML=$('leg').innerHTML=it.map(i=>`<div><s style="background:${i[0]}"></s>${i[1]}</div>`).join('')}
+$('theme').onchange=()=>{lSec.setStyle(secSt);leg()};leg();
+$('ph').onclick=()=>{const c=$('panel').classList.toggle('c');$('pt').textContent=c?'+':'—'};
+if(innerWidth<760){$('panel').classList.add('c');$('pt').textContent='+'}
+// ---- filtro por distrito
+dlv.forEach(v=>{$('mdl').insertAdjacentHTML('beforeend',`<option>${v}</option>`);$('fdl').insertAdjacentHTML('beforeend',`<option>${v}</option>`)});
+PN.forEach((n,i)=>$('fpri').insertAdjacentHTML('beforeend',`<option value="${i}">${n}</option>`));
+function setDl(v,zoom){FDL=v;$('mdl').value=v;$('fdl').value=v;
+ lSec.clearLayers();lSec.addData(D.sec.features.filter(f=>!v||String(f.properties.dl)===v));
+ lCol.clearLayers();lCol.addData(D.colg.features.filter(f=>!v||String(f.properties.dl)===v));lDl.setStyle(dlStyle);
+ if(zoom!==false){let bb=null;lDl.eachLayer(l=>{if(!v||String(l.feature.properties.distrito_l)===v){const b=l.getBounds();bb=bb?bb.extend(b):L.latLngBounds(b.getSouthWest(),b.getNorthEast())}});if(bb)map.fitBounds(bb.pad(.05))}
+ tbl()}
+$('mdl').onchange=e=>setDl(e.target.value);$('fdl').onchange=e=>setDl(e.target.value);
+// ---- carrusel
+const trk=$('cards'),cs=[...trk.children];$('dots').innerHTML=cs.map((_,i)=>`<i data-i="${i}"></i>`).join('');
+const step=()=>cs[0].getBoundingClientRect().width+28;
+$('prv').onclick=()=>trk.scrollBy({left:-step()});$('nxt').onclick=()=>trk.scrollBy({left:step()});
+$('dots').onclick=e=>{if(e.target.dataset.i!=null)trk.scrollTo({left:e.target.dataset.i*step()})};
+const upd=()=>{const i=Math.min(cs.length-1,Math.round(trk.scrollLeft/step()));document.querySelectorAll('#dots i').forEach((d,k)=>d.classList.toggle('on',k===i))};trk.addEventListener('scroll',upd);upd();
+// ---- tabla
+const cols=[['sec','Sección'],['dl','Dist.'],['p1','Población'],['p18','Pob. 18+'],['ln','Lista nominal'],['cob','LN/18+'],['vt','Votos'],['part','Partic.'],['mar','Margen pts'],['gan','Ganador'],['obj','Pobl. objetivo'],['pri','Prioridad'],['tipo','Predominante']];
+const rows=fs.map(p=>{const d=der(p)||{};return{sec:p.sec,dl:p.dl,p1:p.p1,p18:p.p18,ln:p.ln,cob:d.cob,vt:p.vt,part:d.part,mar:d.mar,w:p.w,gan:p.w!=null?WN[p.w].split(' (')[0]:'—',obj:d.obj,pri:d.pri,prio:d.pri!=null?PN[d.pri]:'—',tipo:p.tp!=null?TN[p.tp].split(' (')[0]:'—',p}});
+let sk='sec',sd=1;
+function getRows(){const q=$('q').value.trim(),fd=$('fdl').value,fw=$('fw').value,fp=$('fpri').value;
+ const r=rows.filter(x=>(!q||String(x.sec).includes(q))&&(!fd||String(x.dl)===fd)&&(!fw||String(x.w)===fw)&&(fp===''||String(x.pri)===fp));
+ r.sort((a,b)=>{const x=a[sk],y=b[sk];if(x==null)return 1;if(y==null)return -1;return(x>y?1:x<y?-1:0)*sd});return r}
+function tbl(){const r=getRows();const f=(c,v)=>v==null||v!==v?'—':['cob','part'].includes(c)?P(v,0):c==='mar'?(v>=0?'+':'')+P(v):typeof v==='number'?N(v):v;
+ $('tbl').innerHTML='<thead><tr>'+cols.map(c=>`<th data-k="${c[0]}">${c[1]}</th>`).join('')+'</tr></thead><tbody>'+r.map(x=>'<tr>'+cols.map(c=>{const v=c[0]==='pri'?x.prio:c[0]==='tipo'?x.tipo:x[c[0]];return `<td${c[0]==='gan'&&x.w?` style="color:${WC[x.w]};font-weight:600"`:''}>${f(c[0],v)}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+ document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{const k=th.dataset.k;sd=sk===k?-sd:1;sk=k;tbl()})}
+['q','fw','fpri'].forEach(i=>$(i).oninput=tbl);tbl();
+// ---- descargas
+function csv(list,name){const H=['seccion','distrito_local','poblacion','pob_18_mas','pob_menor_18','pob_18_59','pob_60_mas','lista_nominal','ln_sobre_pob18_pct','votos_emitidos','participacion_pct','votos_bloque_PAN_PRI_PRD','votos_bloque_PVEM_PT_MORENA','votos_otros','margen_pts','ganador','votos_PAN_solo','votos_PVEM_solo','votos_MORENA_solo','abstencion','poblacion_objetivo_PAN','prioridad','poblacion_predominante'];
+ const R=list.map(x=>{const p=x.p,d=der(p)||{};return[p.sec,p.dl,p.p1,p.p18,p.u,p.ad,p.a60,p.ln,d.cob,p.vt,d.part,p.a,p.b,p.o,d.mar,x.gan,p.pan,p.pvem,p.mor,d.abst,d.obj,x.prio,x.tipo].map(v=>v==null||v!==v?'':typeof v==='number'?Math.round(v*100)/100:'"'+String(v).replace(/"/g,'""')+'"').join(',')});
+ const b=new Blob(['﻿'+H.join(',')+'\n'+R.join('\n')],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=name;a.click()}
+const RCSS=`@page{size:letter;margin:16mm}*{box-sizing:border-box}body{font:11pt/1.45 "Segoe UI",Helvetica,Arial,sans-serif;color:#0A1A3A;margin:0}h1{font:400 28pt/1.1 Impact,'Arial Black',sans-serif;text-transform:uppercase;letter-spacing:.02em;margin:0 0 4px}h2{font:600 9pt Arial;letter-spacing:.14em;text-transform:uppercase;color:#586275;margin:22px 0 6px;border-bottom:1px solid #0A1A3A;padding-bottom:4px}.k{font:600 8.5pt Arial;letter-spacing:.16em;text-transform:uppercase;color:#056CF2}.s{color:#586275;margin:0 0 14px}table{width:100%;border-collapse:collapse;font-size:9.5pt}td,th{padding:4px 6px;border-bottom:1px solid #E1E5EB;text-align:right}th{font:600 7.5pt Arial;letter-spacing:.08em;text-transform:uppercase;color:#586275;border-bottom:1px solid #0A1A3A}td:first-child,th:first-child{text-align:left}thead{display:table-header-group}tr{break-inside:avoid}.g{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:2px solid #0A1A3A;margin-top:12px}.g div{padding:8px 10px 4px 0}.g div+div{padding-left:10px;border-left:1px solid #D5DAE2}.g b{display:block;font:400 20pt Impact,'Arial Black',sans-serif}.g span{font-size:8.5pt;color:#586275}.bar{display:flex;height:10px;background:#ECEFF3;margin:6px 0}.bar div{height:100%}.f{margin-top:22px;font-size:8.5pt;color:#586275;border-top:1px solid #D5DAE2;padding-top:6px}.sw{display:inline-block;width:8px;height:8px;margin-right:5px}`;
+function report(title,sub,body){const w=window.open('','_blank');if(!w){alert('Permite ventanas emergentes para generar el reporte.');return}
+ w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${RCSS}</style></head><body><div class="k">San Luis Potosí · Ayuntamiento 2024 · Propuesta PAN</div><h1>${title}</h1><p class="s">${sub}</p>${body}<div class="f">Fuentes: INE (cómputos 2024), INEGI Censo 2020. Población objetivo = abstención + votos de terceros. Prioridad por margen del bloque PAN-PRI-PRD sobre PVEM-PT-Morena. Generado el ${new Date().toLocaleDateString('es-MX')}.</div><script>onload=()=>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
+const G=a=>`<div class="g">${a.map(x=>`<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>`;
+const sec2=(list)=>`<table><thead><tr><th>Sección</th><th>Pob. 18+</th><th>LN</th><th>Votos</th><th>Margen</th><th>Ganador</th><th>Objetivo PAN</th><th>Prioridad</th></tr></thead><tbody>${list.map(x=>{const d=der(x.p)||{};return`<tr><td>${x.sec}</td><td>${N(x.p18||0)}</td><td>${x.ln==null?'—':N(x.ln)}</td><td>${x.vt==null?'—':N(x.vt)}</td><td>${d.mar==null?'—':(d.mar>=0?'+':'')+P(d.mar)}</td><td>${x.gan}</td><td>${d.obj==null?'—':N(d.obj)}</td><td>${x.prio}</td></tr>`}).join('')}</tbody></table>`;
+function blocks(d){const w=v=>(v/d.vv*100)+'%';return `<div class="bar"><div style="width:${w(d.a)};background:${C.A}"></div><div style="width:${w(d.b)};background:${C.M}"></div><div style="width:${w(d.o)};background:${C.E}"></div></div><table><tr><td><i class="sw" style="background:${C.A}"></i>PAN-PRI-PRD</td><td>${N(d.a)}</td><td>${P(d.a/d.vv*100)}</td></tr><tr><td><i class="sw" style="background:${C.M}"></i>PVEM-PT-Morena</td><td>${N(d.b)}</td><td>${P(d.b/d.vv*100)}</td></tr><tr><td><i class="sw" style="background:${C.E}"></i>Otros</td><td>${N(d.o)}</td><td>${P(d.o/d.vv*100)}</td></tr></table>`}
+function repDist(v){const d=DL.find(x=>String(x.dl)===String(v)),list=rows.filter(x=>String(x.dl)===String(v)&&x.ln!=null).sort((a,b)=>der(b.p).obj-der(a.p).obj);
+ report('Distrito local '+d.dl,`${d.n} secciones con resultados · prioridad PAN: <b>${PN[d.pri]}</b>`,
+ G([[N(d.p1),'Población (manzanas)'],[N(d.ln),'Lista nominal ('+P(d.cob,0)+' de la pob. 18+)'],[P(d.part),'Participación'],[(d.mar>=0?'+':'')+P(d.mar),'Margen PAN-PRI-PRD vs PVEM-PT-Morena']])+
+ `<h2>Votos válidos por bloque</h2>${blocks(d)}<h2>Secciones ganadas</h2><table><tr><td>Bloque PAN-PRI-PRD</td><td>${d.w[1]}</td></tr><tr><td>PVEM</td><td>${d.w[2]}</td></tr><tr><td>Bloque Morena (resto)</td><td>${d.w[3]}</td></tr></table>`+
+ `<h2>Población</h2><table><tr><td>Menores de 18</td><td>${N(d.u)}</td><td>${P(d.u/d.pg*100)}</td></tr><tr><td>18 a 59</td><td>${N(d.ad)}</td><td>${P(d.ad/d.pg*100)}</td></tr><tr><td>60 o más</td><td>${N(d.a60)}</td><td>${P(d.a60/d.pg*100)}</td></tr><tr><td>Predominio relativo</td><td colspan="2">${predom(d)}</td></tr></table>`+
+ `<h2>Población objetivo PAN</h2><table><tr><td>Abstención</td><td>${N(d.abst)}</td></tr><tr><td>Votos de terceros</td><td>${N(d.o)}</td></tr><tr><td><b>Total</b></td><td><b>${N(d.obj)}</b></td></tr></table><h2>Secciones (ordenadas por población objetivo)</h2>${sec2(list)}`)}
+function repSec(s){const x=rows.find(r=>r.sec===s),p=x.p,d=der(p),dd=DL.find(z=>z.dl===p.dl);
+ const cmp=(n,a,b,c)=>`<tr><td>${n}</td><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+ report('Sección '+s,`Distrito local ${p.dl} · ${x.gan} · prioridad PAN: <b>${PN[d.pri]}</b>`,
+ G([[N(p.p1),'Población'],[N(p.ln),'Lista nominal'],[N(p.vt),'Votos emitidos'],[N(d.obj),'Población objetivo PAN']])+
+ `<h2>Comparativo</h2><table><thead><tr><th></th><th>Sección</th><th>Distrito ${p.dl}</th><th>Todas las secciones</th></tr></thead>${cmp('Participación',P(d.part),P(dd.part),P(ALL.part))}${cmp('LN ÷ pob. 18+',d.cob?P(d.cob,0):'—',P(dd.cob,0),P(ALL.cob,0))}${cmp('Margen PAN-PRI-PRD vs PVEM-PT-Morena',(d.mar>=0?'+':'')+P(d.mar),(dd.mar>=0?'+':'')+P(dd.mar),(ALL.mar>=0?'+':'')+P(ALL.mar))}${cmp('Población 60+',P(p.a60/p.pg*100,0),P(dd.a60/dd.pg*100,0),P(ALL.a60/ALL.pg*100,0))}</table>`+
+ `<h2>Votos válidos por bloque</h2>${blocks(p)}<h2>Partidos individuales</h2><table><tr><td>PAN</td><td>${N(p.pan)}</td></tr><tr><td>PRI</td><td>${N(p.pri)}</td></tr><tr><td>PRD</td><td>${N(p.prd)}</td></tr><tr><td>PVEM</td><td>${N(p.pvem)}</td></tr><tr><td>Morena</td><td>${N(p.mor)}</td></tr><tr><td>MC</td><td>${N(p.mc)}</td></tr></table>`+
+ `<h2>Población</h2><table><tr><td>Menores de 18</td><td>${N(p.u)}</td></tr><tr><td>18 a 59</td><td>${N(p.ad)}</td></tr><tr><td>60 o más</td><td>${N(p.a60)}</td></tr><tr><td>Predominante</td><td>${TN[p.tp]}</td></tr></table><h2>Población objetivo PAN</h2><table><tr><td>Abstención</td><td>${N(d.abst)}</td></tr><tr><td>Votos de terceros</td><td>${N(p.o)}</td></tr></table>`)}
+function repMun(){report('Municipio de San Luis Potosí',`Lista nominal ${N(m.ln)} · participación ${P(m.vt/m.ln*100)}`,
+ G([[N(m.ln),'Lista nominal'],[N(m.vt),'Votos emitidos'],[(mMar>=0?'+':'')+P(mMar),'Margen entre bloques'],[N(mObj),'Población objetivo PAN']])+
+ `<h2>Votos válidos por bloque (municipio completo)</h2>${blocks({a:m.a,b:m.b,o:m.o,vv:m.vv})}<h2>Por distrito local</h2><table><thead><tr><th>Distrito</th><th>Secciones</th><th>LN</th><th>Participación</th><th>Margen</th><th>Objetivo PAN</th><th>Prioridad</th></tr></thead><tbody>${DL.map(d=>`<tr><td>${d.dl}</td><td>${d.n}</td><td>${N(d.ln)}</td><td>${P(d.part)}</td><td>${(d.mar>=0?'+':'')+P(d.mar)}</td><td>${N(d.obj)}</td><td>${PN[d.pri]}</td></tr>`).join('')}</tbody></table><p class="s" style="margin-top:8px">Las cifras por distrito suman solo las ${ALL.n} secciones con geometría; ${D.ngs.length} secciones con votación no tienen geometría y solo cuentan en el municipio.</p>`)}
+document.addEventListener('click',e=>{const t=e.target;
+ if(t.closest('.vm')){setDl(t.closest('.vm').dataset.dl);$('mapa').scrollIntoView()}
+ else if(t.closest('.rd'))repDist(t.closest('.rd').dataset.dl);
+ else if(t.closest('.cd')){const v=t.closest('.cd').dataset.dl;csv(rows.filter(x=>String(x.dl)===v&&x.ln!=null),'distrito_'+v+'.csv')}
+ else if(t.closest('.rs'))repSec(+t.closest('.rs').dataset.sec)});
+$('rmun').onclick=repMun;$('csv').onclick=()=>csv(getRows().filter(x=>x.ln!=null),'secciones_'+($('fdl').value?'distrito_'+$('fdl').value:'todas')+'.csv');
+$('rfil').onclick=()=>{const v=$('fdl').value;v?repDist(v):repMun()};
+$('notes').innerHTML=`<p><b>Bloques.</b> PAN-PRI-PRD incluye PAN, PRI, PRD y sus coaliciones; PVEM-PT-Morena incluye PVEM, PT, Morena y sus coaliciones. Los votos de coalición se suman completos al bloque.</p>
+<p><b>Colores del mapa.</b> Verde: gana el bloque PVEM-PT-Morena y el PVEM es el partido individual más votado. Vino: el resto de secciones del bloque (Morena primera fuerza, o PAN primera fuerza individual pero con el bloque sumando más por coaliciones). Azul: gana PAN-PRI-PRD.</p>
+<p><b>Población objetivo PAN</b> = abstención (lista nominal − votos emitidos) + votos de terceros (MC, NASLP, CP, PES, ML). <b>Prioridad</b> por margen del bloque PAN-PRI-PRD sobre PVEM-PT-Morena: Consolidar ≥ 15 pts; Defender 0 a 15; Disputar −10 a 0; Baja prioridad &lt; −10.</p>
+<p><b>Población predominante.</b> Con las manzanas del Censo 2020 en tres grupos (&lt;18, 18–59, 60+) se asigna el que más se aleja hacia arriba del promedio de las secciones (≥ 0.5 desviaciones estándar); si ninguno, "Mixta". Es una lectura relativa. Menores de 18 = población total − POB21; 60+ = POB23; 18–59 por diferencia (campos de la capa de manzanas, identificados por contraste con la estructura del municipio).</p>
+<p><b>Cobertura.</b> Población y colonias vienen de las manzanas disponibles (${N(D.M.p1)} personas). ${D.ngs.length} secciones tienen votación pero no geometría: cuentan en el municipio, no en el mapa ni en los distritos. ${D.colg.features.filter(f=>f.properties.p1==null).length} de ${D.colg.features.length} colonias no tienen manzanas asociadas.</p>
+<p><b>Mapas base.</b> Todos sin clave de API; los de Esri, OpenStreetMap y OpenTopoMap requieren internet.</p>`;
+</script></body></html>
